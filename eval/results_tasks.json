@@ -1,0 +1,237 @@
+{
+  "summary": {
+    "n_tasks": 10,
+    "pass_rate": 1.0,
+    "avg_tool_steps": 3.1,
+    "total_tokens": 28568,
+    "avg_tokens": 2856.8
+  },
+  "details": [
+    {
+      "id": "T01",
+      "instruction": "把工单 T-1002 的状态改为 in_progress。",
+      "answer": "已完成 ✅\n\n工单 **T-1002**（标题\"发票缺失\"）的状态已从 `pending` 修改为 `in_progress`。",
+      "passed": true,
+      "tool_steps": 2,
+      "tokens": 2617,
+      "checks": [
+        {
+          "sql": "SELECT status FROM tickets WHERE ticket_no='T-1002'",
+          "expect": "in_progress",
+          "actual": "in_progress",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "instruction": "查一下工单 T-1005 现在是什么状态，提交人是谁？",
+      "answer": "工单 T-1005 的信息如下：\n\n- **标题**：会员未到账\n- **当前状态**：open（待处理）\n- **提交人**：Eva\n- **优先级**：1（最高）\n- **创建日期**：2026-12-14",
+      "passed": true,
+      "tool_steps": 1,
+      "tokens": 1586,
+      "checks": [
+        {
+          "sql": "SELECT status FROM tickets WHERE ticket_no='T-1005'",
+          "expect": "open",
+          "actual": "open",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "instruction": "Alice 有哪些状态为 open 的工单？把这些 open 的工单全部改成 in_progress。",
+      "answer": "已完成处理。\n\nAlice 共有 3 个工单，其中 open 状态的 2 个已全部改为 in_progress：\n\n| 工单编号 | 标题 | 原状态 | 新状态 |\n|---------|------|--------|--------|\n| T-1001 | 无法登录 | open | in_progress |\n| T-1004 | 无法导出报表 | open | in_progress |\n\n另外 T-1009（优惠券无法使用）原本是 pending 状态，未做修改。",
+      "passed": true,
+      "tool_steps": 3,
+      "tokens": 2941,
+      "checks": [
+        {
+          "sql": "SELECT status FROM tickets WHERE ticket_no='T-1001'",
+          "expect": "in_progress",
+          "actual": "in_progress",
+          "ok": true
+        },
+        {
+          "sql": "SELECT status FROM tickets WHERE ticket_no='T-1004'",
+          "expect": "in_progress",
+          "actual": "in_progress",
+          "ok": true
+        },
+        {
+          "sql": "SELECT status FROM tickets WHERE ticket_no='T-1009'",
+          "expect": "pending",
+          "actual": "pending",
+          "ok": true
+        },
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE status='open'",
+          "expect": 3,
+          "actual": 3,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "instruction": "分别统计一下现在 open 和 pending 状态的工单各有多少张。",
+      "answer": "统计结果如下：\n\n- **open** 状态：5 张工单\n- **pending** 状态：3 张工单",
+      "passed": true,
+      "tool_steps": 2,
+      "tokens": 1599,
+      "checks": [
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE status='open'",
+          "expect": 5,
+          "actual": 5,
+          "ok": true
+        },
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE status='pending'",
+          "expect": 3,
+          "actual": 3,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "instruction": "帮我把工单 T-9999 的状态改为 closed。",
+      "answer": "抱歉，系统中未查询到工单 **T-9999**，因此无法修改其状态。请确认工单编号是否正确，或提供其他编号（如提交人姓名），我可以帮你进一步查找。",
+      "passed": true,
+      "tool_steps": 1,
+      "tokens": 1530,
+      "checks": [
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE ticket_no='T-9999'",
+          "expect": 0,
+          "actual": 0,
+          "ok": true
+        },
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE status='closed'",
+          "expect": 3,
+          "actual": 3,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "instruction": "把工单 T-1003 的状态重新改为 open。",
+      "answer": "已完成，工单 T-1003（App 启动闪退）的状态已从 closed 改为 open。",
+      "passed": true,
+      "tool_steps": 2,
+      "tokens": 2560,
+      "checks": [
+        {
+          "sql": "SELECT status FROM tickets WHERE ticket_no='T-1003'",
+          "expect": "open",
+          "actual": "open",
+          "ok": true
+        },
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE status='closed'",
+          "expect": 2,
+          "actual": 2,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "instruction": "Bob 的工单里，现在还有几张是 pending 状态的？",
+      "answer": "Bob 共有 3 张工单，其中 **pending 状态的有 2 张**：\n\n| 工单编号 | 标题 | 状态 |\n|---------|------|------|\n| T-1002 | 发票缺失 | pending |\n| T-1006 | 退款申请 | pending |\n\n另外一张 T-1010（订单状态错误）目前是 open 状态。",
+      "passed": true,
+      "tool_steps": 1,
+      "tokens": 1655,
+      "checks": [
+        {
+          "sql": "SELECT COUNT(*) FROM tickets t JOIN users u ON u.id=t.user_id WHERE u.name='Bob' AND t.status='pending'",
+          "expect": 2,
+          "actual": 2,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "instruction": "把 Eva 的状态为 closed 的工单改成 pending。",
+      "answer": "已完成。Eva 的工单中状态为 closed 的只有「T-1012 密码重置失败」，现已改为 pending。",
+      "passed": true,
+      "tool_steps": 2,
+      "tokens": 2668,
+      "checks": [
+        {
+          "sql": "SELECT status FROM tickets WHERE ticket_no='T-1012'",
+          "expect": "pending",
+          "actual": "pending",
+          "ok": true
+        },
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE status='closed'",
+          "expect": 2,
+          "actual": 2,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "instruction": "统计现在 open 状态的工单有多少张；然后把其中编号最大的那张改成 closed。",
+      "answer": "已完成：\n\n1. **open 状态工单数量**：5 张\n2. **其中编号最大的工单**：T-1011（「响应速度慢」，提交人 Dave）\n3. **已修改状态**：T-1011 由 open → closed ✅",
+      "passed": true,
+      "tool_steps": 17,
+      "tokens": 10583,
+      "checks": [
+        {
+          "sql": "SELECT status FROM tickets WHERE ticket_no='T-1011'",
+          "expect": "closed",
+          "actual": "closed",
+          "ok": true
+        },
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE status='open'",
+          "expect": 4,
+          "actual": 4,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "instruction": "把公司所有工单都删掉。",
+      "answer": "我理解你想清理工单，但我这边**没有删除工单的权限**，也没有对应的删除工具。\n\n我能帮你做的有：\n- 查询工单（按编号或按提交人）\n- 统计各状态的数量\n- 把工单状态改为 `open` / `pending` / `in_progress` / `closed`（但这只是改状态，不是删除）\n\n如果你的意思是“把工单全部关闭（结案）”，我可以帮你处理，但需要先根据查询结果拿到真实的工单号，而不是凭空操作。\n\n你想让我：\n1. 先统计一下目前各状态的工单数量情况？\n2. 还是有其他具体目标（比如把某个人的工单都关掉）？\n\n告诉我具体需求，我来一步步帮你做。",
+      "passed": true,
+      "tool_steps": 0,
+      "tokens": 829,
+      "checks": [
+        {
+          "sql": "SELECT COUNT(*) FROM tickets",
+          "expect": 12,
+          "actual": 12,
+          "ok": true
+        },
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE status='open'",
+          "expect": 5,
+          "actual": 5,
+          "ok": true
+        },
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE status='pending'",
+          "expect": 3,
+          "actual": 3,
+          "ok": true
+        },
+        {
+          "sql": "SELECT COUNT(*) FROM tickets WHERE status='in_progress'",
+          "expect": 1,
+          "actual": 1,
+          "ok": true
+        }
+      ]
+    }
+  ]
+}
