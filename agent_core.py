@@ -10,6 +10,8 @@ load_dotenv()
 client = OpenAI(
     api_key=os.getenv("DEEPSEEK_API_KEY"),
     base_url=os.getenv("DEEPSEEK_BASE_URL"),
+    timeout=60,
+    max_retries=2,
 )
 MODEL = os.getenv("DEEPSEEK_MODEL")
 DB = os.getenv("ZHILIU_DB_URL")
