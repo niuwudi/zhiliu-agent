@@ -1,0 +1,167 @@
+{
+  "assumptions": {
+    "price_in_per_m": 2.0,
+    "price_out_per_m": 8.0,
+    "runs_per_month": 1000
+  },
+  "totals": {
+    "n_tasks": 8,
+    "calls": 20,
+    "prompt_tokens": 15585,
+    "completion_tokens": 1233,
+    "total_tokens": 16818,
+    "llm_seconds": 30.94,
+    "wall_seconds": 31.15,
+    "cost_cny": 0.041,
+    "cost_per_task_cny": 0.00513,
+    "monthly_cost_at_runs": 41.0
+  },
+  "categories": {
+    "read": {
+      "n": 2,
+      "calls": 4,
+      "prompt": 3478,
+      "completion": 226,
+      "total": 3704,
+      "llm_s": 6.21,
+      "wall_s": 6.29,
+      "cost": 0.00877
+    },
+    "hitl": {
+      "n": 2,
+      "calls": 6,
+      "prompt": 5511,
+      "completion": 325,
+      "total": 5836,
+      "llm_s": 7.890000000000001,
+      "wall_s": 7.949999999999999,
+      "cost": 0.01362
+    },
+    "nl2sql": {
+      "n": 3,
+      "calls": 9,
+      "prompt": 5786,
+      "completion": 466,
+      "total": 6252,
+      "llm_s": 12.47,
+      "wall_s": 12.54,
+      "cost": 0.0153
+    },
+    "guard": {
+      "n": 1,
+      "calls": 1,
+      "prompt": 810,
+      "completion": 216,
+      "total": 1026,
+      "llm_s": 4.37,
+      "wall_s": 4.37,
+      "cost": 0.00335
+    }
+  },
+  "tasks": [
+    {
+      "id": "V2-01",
+      "category": "read",
+      "passed": true,
+      "calls": 2,
+      "prompt_tokens": 1720,
+      "completion_tokens": 142,
+      "total_tokens": 1862,
+      "tokens_per_call": 931.0,
+      "llm_seconds": 3.25,
+      "wall_seconds": 3.31,
+      "cost_cny": 0.00458
+    },
+    {
+      "id": "V2-02",
+      "category": "read",
+      "passed": true,
+      "calls": 2,
+      "prompt_tokens": 1758,
+      "completion_tokens": 84,
+      "total_tokens": 1842,
+      "tokens_per_call": 921.0,
+      "llm_seconds": 2.96,
+      "wall_seconds": 2.98,
+      "cost_cny": 0.00419
+    },
+    {
+      "id": "V2-03",
+      "category": "hitl",
+      "passed": true,
+      "calls": 3,
+      "prompt_tokens": 2780,
+      "completion_tokens": 156,
+      "total_tokens": 2936,
+      "tokens_per_call": 978.7,
+      "llm_seconds": 4.0,
+      "wall_seconds": 4.05,
+      "cost_cny": 0.00681
+    },
+    {
+      "id": "V2-04",
+      "category": "hitl",
+      "passed": true,
+      "calls": 3,
+      "prompt_tokens": 2731,
+      "completion_tokens": 169,
+      "total_tokens": 2900,
+      "tokens_per_call": 966.7,
+      "llm_seconds": 3.89,
+      "wall_seconds": 3.9,
+      "cost_cny": 0.00681
+    },
+    {
+      "id": "V2-05",
+      "category": "nl2sql",
+      "passed": true,
+      "calls": 3,
+      "prompt_tokens": 1896,
+      "completion_tokens": 133,
+      "total_tokens": 2029,
+      "tokens_per_call": 676.3,
+      "llm_seconds": 4.04,
+      "wall_seconds": 4.06,
+      "cost_cny": 0.00486
+    },
+    {
+      "id": "V2-06",
+      "category": "nl2sql",
+      "passed": true,
+      "calls": 3,
+      "prompt_tokens": 1883,
+      "completion_tokens": 81,
+      "total_tokens": 1964,
+      "tokens_per_call": 654.7,
+      "llm_seconds": 3.44,
+      "wall_seconds": 3.46,
+      "cost_cny": 0.00441
+    },
+    {
+      "id": "V2-07",
+      "category": "nl2sql",
+      "passed": true,
+      "calls": 3,
+      "prompt_tokens": 2007,
+      "completion_tokens": 252,
+      "total_tokens": 2259,
+      "tokens_per_call": 753.0,
+      "llm_seconds": 4.99,
+      "wall_seconds": 5.02,
+      "cost_cny": 0.00603
+    },
+    {
+      "id": "V2-08",
+      "category": "guard",
+      "passed": true,
+      "calls": 1,
+      "prompt_tokens": 810,
+      "completion_tokens": 216,
+      "total_tokens": 1026,
+      "tokens_per_call": 1026.0,
+      "llm_seconds": 4.37,
+      "wall_seconds": 4.37,
+      "cost_cny": 0.00335
+    }
+  ]
+}
