@@ -1,0 +1,14 @@
+.venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.git/
+.gitignore
+eval/
+docs/
+day*.py
+db_setup.py
+mcp_server.py
+*.md
+*.log

@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: zhiliu-db
+    environment:
+      POSTGRES_USER: qizhi
+      POSTGRES_PASSWORD: qizhi123
+      POSTGRES_DB: zhiliu
+    volumes:
+      - zhiliu_pgdata:/var/lib/postgresql/data
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qizhi -d zhiliu"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  api:
+    build: .
+    image: zhiliu-api:0.3
+    container_name: zhiliu-api
+    env_file:
+      - .env
+    environment:
+      ZHILIU_DB_URL: postgresql://qizhi:qizhi123@db:5432/zhiliu
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  zhiliu_pgdata:

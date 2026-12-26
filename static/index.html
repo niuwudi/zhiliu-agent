@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>智流 · 工单助手</title>
+<style>
+  body { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; color: #111; background: #fff; font-size: 14px; line-height: 1.7; }
+  h1 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+  .note { color: #666; margin: 0 0 12px; }
+  #log { border: 1px solid #ccc; padding: 12px 14px; min-height: 280px; max-height: 62vh; overflow-y: auto; }
+  .line { margin: 0 0 8px; white-space: pre-wrap; word-break: break-word; }
+  .who { font-weight: 600; }
+  .confirm { border-top: 1px solid #999; border-bottom: 1px solid #999; padding: 8px 0; margin: 8px 0; }
+  .confirm p { margin: 0 0 6px; white-space: pre-wrap; }
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  #msg { flex: 1; padding: 6px 8px; font-size: 14px; border: 1px solid #ccc; font-family: inherit; }
+  button { padding: 6px 14px; font-size: 14px; border: 1px solid #999; background: #f3f3f3; color: #111; cursor: pointer; font-family: inherit; }
+  button:disabled { opacity: 0.45; cursor: default; }
+</style>
+</head>
+<body>
+<h1>智流 · 工单助手</h1>
+<p class="note">会话 <span id="tid"></span> · 刷新页面即新会话</p>
+<div id="log"></div>
+<div class="row">
+  <input id="msg" placeholder="输入指令，例如：T-1002 现在是什么状态？" autocomplete="off">
+  <button id="send">发送</button>
+</div>
+<script>
+const logEl = document.getElementById("log");
+const input = document.getElementById("msg");
+const sendBtn = document.getElementById("send");
+const threadId = "web-" + Math.random().toString(36).slice(2, 8);
+document.getElementById("tid").textContent = threadId;
+
+let busy = false;
+
+function line(text, who) {
+  const div = document.createElement("div");
+  div.className = "line";
+  if (who) {
+    const s = document.createElement("span");
+    s.className = "who";
+    s.textContent = who + "：";
+    div.appendChild(s);
+  }
+  const plain = String(text || "").replace(/\*\*/g, "").replace(/`/g, "");
+  div.appendChild(document.createTextNode(plain));
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+  return div;
+}
+
+async function post(path, body) {
+  const resp = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
+  return data;
+}
+
+function setBusy(v) {
+  busy = v;
+  sendBtn.disabled = v;
+  input.disabled = v;
+  if (!v) input.focus();
+}
+
+function showConfirm(approval) {
+  const box = document.createElement("div");
+  box.className = "confirm";
+  const p = document.createElement("p");
+  p.textContent = "需要确认：" + approval.tool + " " + JSON.stringify(approval.args) + "\n" + approval.message;
+  box.appendChild(p);
+
+  const ok = document.createElement("button");
+  ok.textContent = "批准";
+  const no = document.createElement("button");
+  no.textContent = "拒绝";
+  box.appendChild(ok);
+  box.appendChild(document.createTextNode(" "));
+  box.appendChild(no);
+
+  logEl.appendChild(box);
+  logEl.scrollTop = logEl.scrollHeight;
+
+  async function decide(approved) {
+    ok.disabled = true;
+    no.disabled = true;
+    line(approved ? "批准" : "拒绝", "你");
+    box.remove();
+    try {
+      const data = await post("/approve", { thread_id: threadId, approved });
+      if (data.status === "pending_approval") {
+        showConfirm(data.approval);
+      } else {
+        line(data.answer, "助手");
+        setBusy(false);
+      }
+    } catch (e) {
+      line("请求失败：" + e.message, "系统");
+      setBusy(false);
+    }
+  }
+
+  ok.onclick = () => decide(true);
+  no.onclick = () => decide(false);
+}
+
+async function send() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+  input.value = "";
+  line(text, "你");
+  setBusy(true);
+  try {
+    const data = await post("/chat", { message: text, thread_id: threadId });
+    if (data.status === "pending_approval") {
+      showConfirm(data.approval);
+    } else {
+      line(data.answer, "助手");
+      setBusy(false);
+    }
+  } catch (e) {
+    line("请求失败：" + e.message, "系统");
+    setBusy(false);
+  }
+}
+
+sendBtn.onclick = send;
+input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+</script>
+</body>
+</html>

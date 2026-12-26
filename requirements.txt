@@ -3,3 +3,5 @@ python-dotenv
 mcp
 psycopg[binary]
 langgraph
+fastapi
+uvicorn[standard]
